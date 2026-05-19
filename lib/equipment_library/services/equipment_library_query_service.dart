@@ -54,13 +54,18 @@ class EquipmentLibraryQueryService {
     required Map<String, List<EquipmentLibraryItem>> allCategories,
     Set<String>? allowedCategories,
   }) {
+    final Set<String>? normalizedAllowedCategories = allowedCategories
+        ?.map((String value) => value.trim().toLowerCase())
+        .where((String value) => value.isNotEmpty)
+        .toSet();
+
     return repositoryCategories
         .where((String category) {
           if (!allCategories.containsKey(category)) {
             return false;
           }
-          return allowedCategories == null ||
-              allowedCategories.contains(category);
+          return normalizedAllowedCategories == null ||
+              normalizedAllowedCategories.contains(category.toLowerCase());
         })
         .toList(growable: false);
   }
@@ -111,6 +116,13 @@ class EquipmentLibraryQueryService {
             case 'key':
               return item.key.toLowerCase().contains(normalizedQuery);
             case 'type':
+              final String normalizedQueryType = normalizeTypeKey(
+                normalizedQuery,
+              );
+              final String normalizedItemType = normalizeTypeKey(item.type);
+              if (normalizedItemType.contains(normalizedQueryType)) {
+                return true;
+              }
               return item.type.toLowerCase().contains(normalizedQuery);
             case 'color':
               return item.color.toLowerCase().contains(normalizedQuery);

@@ -8,20 +8,20 @@ extension _CompareBuildsStatsTableSection on _CompareBuildsPageState {
     required bool sortByDifference,
   }) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final List<({String key, int left, int right, int delta})> rows =
+    final List<({String key, double left, double right, double delta})> rows =
         _CompareBuildsPageState._compareKeys.map((String key) {
-          final int leftValue = _summaryValue(firstBuild, key);
-          final int rightValue = _summaryValue(secondBuild, key);
-          final int delta = rightValue - leftValue;
+          final double leftValue = _summaryValue(firstBuild, key);
+          final double rightValue = _summaryValue(secondBuild, key);
+          final double delta = rightValue - leftValue;
           return (key: key, left: leftValue, right: rightValue, delta: delta);
         }).toList(growable: false);
 
-    final List<({String key, int left, int right, int delta})> filtered = rows
-        .where((({String key, int left, int right, int delta}) row) {
+    final List<({String key, double left, double right, double delta})> filtered = rows
+        .where((({String key, double left, double right, double delta}) row) {
           if (!showOnlyDifferences) {
             return true;
           }
-          return row.delta != 0;
+          return row.delta.abs() > 0.000001;
         })
         .toList(growable: false);
 
@@ -65,7 +65,7 @@ extension _CompareBuildsStatsTableSection on _CompareBuildsPageState {
         DataColumn(label: Text('Build B')),
         DataColumn(label: Text('Delta')),
       ],
-      rows: filtered.map((({String key, int left, int right, int delta}) row) {
+      rows: filtered.map((({String key, double left, double right, double delta}) row) {
         final String deltaText = row.delta > 0
             ? '+${_formatStatValue(row.key, row.delta)}'
             : _formatStatValue(row.key, row.delta);

@@ -114,16 +114,33 @@ class _CriticalSimulatorPageState extends State<CriticalSimulatorPage> {
 
   double get _criticalHitDamage => _baseDamage * _criticalMultiplier;
 
-  void _onChanged(String value, ValueChanged<double> onParsed) {
-    onParsed(_parseDouble(value));
+  void _onChanged(
+    String value,
+    ValueChanged<double> onParsed, {
+    double min = 0,
+    double max = 9999999,
+  }) {
+    onParsed(_parseDouble(value, min: min, max: max));
     setState(() {});
   }
 
-  double _parseDouble(String value) {
-    return double.tryParse(value.trim().replaceAll(',', '')) ?? 0;
+  double _parseDouble(
+    String value, {
+    required double min,
+    required double max,
+  }) {
+    final double parsed =
+        double.tryParse(value.trim().replaceAll(',', '')) ?? 0;
+    if (!parsed.isFinite) {
+      return min;
+    }
+    return parsed.clamp(min, max).toDouble();
   }
 
   String _formatNumber(double value, {int precision = 2}) {
+    if (!value.isFinite) {
+      return '0';
+    }
     final double rounded = double.parse(value.toStringAsFixed(precision));
     if (rounded == rounded.truncateToDouble()) {
       return rounded.toInt().toString();
@@ -181,28 +198,40 @@ class _CriticalSimulatorPageState extends State<CriticalSimulatorPage> {
                               width: 220,
                               label: 'CRT',
                               controller: _crtController,
-                              onChanged: (String value) =>
-                                  _onChanged(value, (double parsed) {
-                                    _crt = parsed;
-                                  }),
+                              onChanged: (String value) => _onChanged(
+                                value,
+                                (double parsed) {
+                                  _crt = parsed;
+                                },
+                                min: 0,
+                                max: 9999,
+                              ),
                             ),
                             _NumberField(
                               width: 220,
                               label: 'Flat Critical Rate',
                               controller: _flatRateController,
-                              onChanged: (String value) =>
-                                  _onChanged(value, (double parsed) {
-                                    _flatCriticalRate = parsed;
-                                  }),
+                              onChanged: (String value) => _onChanged(
+                                value,
+                                (double parsed) {
+                                  _flatCriticalRate = parsed;
+                                },
+                                min: 0,
+                                max: 9999,
+                              ),
                             ),
                             _NumberField(
                               width: 220,
                               label: 'Percent Critical Rate',
                               controller: _percentRateController,
-                              onChanged: (String value) =>
-                                  _onChanged(value, (double parsed) {
-                                    _percentCriticalRate = parsed;
-                                  }),
+                              onChanged: (String value) => _onChanged(
+                                value,
+                                (double parsed) {
+                                  _percentCriticalRate = parsed;
+                                },
+                                min: 0,
+                                max: 1000,
+                              ),
                             ),
                           ],
                         ),
@@ -239,37 +268,53 @@ class _CriticalSimulatorPageState extends State<CriticalSimulatorPage> {
                               width: 220,
                               label: 'STR',
                               controller: _strController,
-                              onChanged: (String value) =>
-                                  _onChanged(value, (double parsed) {
-                                    _str = parsed;
-                                  }),
+                              onChanged: (String value) => _onChanged(
+                                value,
+                                (double parsed) {
+                                  _str = parsed;
+                                },
+                                min: 0,
+                                max: 9999,
+                              ),
                             ),
                             _NumberField(
                               width: 220,
                               label: 'Flat Critical Damage',
                               controller: _flatDamageController,
-                              onChanged: (String value) =>
-                                  _onChanged(value, (double parsed) {
-                                    _flatCriticalDamage = parsed;
-                                  }),
+                              onChanged: (String value) => _onChanged(
+                                value,
+                                (double parsed) {
+                                  _flatCriticalDamage = parsed;
+                                },
+                                min: 0,
+                                max: 9999,
+                              ),
                             ),
                             _NumberField(
                               width: 220,
                               label: 'Percent Critical Damage',
                               controller: _percentDamageController,
-                              onChanged: (String value) =>
-                                  _onChanged(value, (double parsed) {
-                                    _percentCriticalDamage = parsed;
-                                  }),
+                              onChanged: (String value) => _onChanged(
+                                value,
+                                (double parsed) {
+                                  _percentCriticalDamage = parsed;
+                                },
+                                min: 0,
+                                max: 1000,
+                              ),
                             ),
                             _NumberField(
                               width: 220,
                               label: 'Base Damage',
                               controller: _baseDamageController,
-                              onChanged: (String value) =>
-                                  _onChanged(value, (double parsed) {
-                                    _baseDamage = parsed;
-                                  }),
+                              onChanged: (String value) => _onChanged(
+                                value,
+                                (double parsed) {
+                                  _baseDamage = parsed;
+                                },
+                                min: 0,
+                                max: 999999999,
+                              ),
                             ),
                           ],
                         ),

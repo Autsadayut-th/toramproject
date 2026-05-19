@@ -53,14 +53,63 @@ void main() {
     expect(loaded.first.id, 'a');
   });
 
-  test('upsertItem recovers from corrupted storage and saves new item', () async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      storageKey: 'not-json',
-    });
+  test(
+    'upsertItem recovers from corrupted storage and saves new item',
+    () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        storageKey: 'not-json',
+      });
 
-    final List<CustomEquipmentItem> next = await storage.upsertItem(sampleItem());
+      final List<CustomEquipmentItem> next = await storage.upsertItem(
+        sampleItem(),
+      );
+
+      expect(next.length, 1);
+      expect(next.first.id, 'item-1');
+    },
+  );
+
+  test('upsertItem keeps updatedAt when item content is unchanged', () async {
+    final CustomEquipmentItem baseline = sampleItem(
+      id: 'stable-1',
+    ).copyWith(updatedAt: DateTime.parse('2024-01-02T00:00:00.000Z'));
+    await storage.saveItems(<CustomEquipmentItem>[baseline]);
+
+    final List<CustomEquipmentItem> next = await storage.upsertItem(
+      baseline.copyWith(updatedAt: DateTime.parse('2026-01-01T00:00:00.000Z')),
+    );
 
     expect(next.length, 1);
-    expect(next.first.id, 'item-1');
+    expect(
+      next.first.updatedAt.toIso8601String(),
+      baseline.updatedAt.toIso8601String(),
+    );
+  });
+
+  test('upsertItem ignores stat order when comparing content', () async {
+    final CustomEquipmentItem baseline = sampleItem(id: 'stable-2').copyWith(
+      updatedAt: DateTime.parse('2024-01-03T00:00:00.000Z'),
+      stats: const <CustomEquipmentStat>[
+        CustomEquipmentStat(statKey: 'atk', value: 10),
+        CustomEquipmentStat(statKey: 'matk', value: 7, valueType: 'percent'),
+      ],
+    );
+    await storage.saveItems(<CustomEquipmentItem>[baseline]);
+
+    final List<CustomEquipmentItem> next = await storage.upsertItem(
+      baseline.copyWith(
+        updatedAt: DateTime.parse('2026-01-01T00:00:00.000Z'),
+        stats: const <CustomEquipmentStat>[
+          CustomEquipmentStat(statKey: 'matk', value: 7, valueType: 'percent'),
+          CustomEquipmentStat(statKey: 'atk', value: 10),
+        ],
+      ),
+    );
+
+    expect(next.length, 1);
+    expect(
+      next.first.updatedAt.toIso8601String(),
+      baseline.updatedAt.toIso8601String(),
+    );
   });
 }

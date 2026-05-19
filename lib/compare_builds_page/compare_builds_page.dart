@@ -71,32 +71,43 @@ class _CompareBuildsPageState extends State<CompareBuildsPage> {
   @override
   void didUpdateWidget(covariant CompareBuildsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.savedBuilds != widget.savedBuilds) {
-      _syncBuildsFromWidget();
-    }
+    _syncBuildsFromWidget();
   }
 
   void _syncBuildsFromWidget() {
+    final String? previousFirstBuildId = _firstBuildId;
+    final String? previousSecondBuildId = _secondBuildId;
     _builds = widget.savedBuilds
         .map((Map<String, dynamic> build) => Map<String, dynamic>.from(build))
         .toList(growable: false);
 
-    if (_builds.isNotEmpty) {
-      _firstBuildId = _buildId(_builds.first, 0);
+    if (_builds.isEmpty) {
+      _firstBuildId = null;
+      _secondBuildId = null;
+      return;
     }
-    if (_builds.length > 1) {
-      _secondBuildId = _buildId(_builds[1], 1);
-    } else {
+
+    final String fallbackFirst = _buildId(_builds.first, 0);
+    final String fallbackSecond = _builds.length > 1
+        ? _buildId(_builds[1], 1)
+        : fallbackFirst;
+
+    _firstBuildId = _buildById(previousFirstBuildId) != null
+        ? previousFirstBuildId
+        : fallbackFirst;
+    _secondBuildId = _buildById(previousSecondBuildId) != null
+        ? previousSecondBuildId
+        : fallbackSecond;
+
+    if (_buildById(_secondBuildId) == null) {
       _secondBuildId = _firstBuildId;
     }
 
-    if (_buildById(_firstBuildId) == null && _builds.isNotEmpty) {
-      _firstBuildId = _buildId(_builds.first, 0);
+    if (_buildById(_firstBuildId) == null) {
+      _firstBuildId = fallbackFirst;
     }
     if (_buildById(_secondBuildId) == null) {
-      _secondBuildId = _builds.length > 1
-          ? _buildId(_builds[1], 1)
-          : _firstBuildId;
+      _secondBuildId = _builds.length > 1 ? fallbackSecond : _firstBuildId;
     }
   }
 
@@ -128,7 +139,7 @@ class _CompareBuildsPageState extends State<CompareBuildsPage> {
     return null;
   }
 
-  int _summaryValue(Map<String, dynamic>? build, String key) {
+  double _summaryValue(Map<String, dynamic>? build, String key) {
     if (build == null) {
       return 0;
     }
@@ -138,10 +149,12 @@ class _CompareBuildsPageState extends State<CompareBuildsPage> {
     }
     final dynamic raw = summary[key];
     if (raw is num) {
-      return raw.toInt();
+      return raw.toDouble();
     }
     if (raw is String) {
-      return int.tryParse(raw.trim()) ?? 0;
+      final String normalized = raw.trim().replaceAll(',', '');
+      final num? parsed = num.tryParse(normalized);
+      return parsed?.toDouble() ?? 0;
     }
     return 0;
   }
@@ -175,7 +188,7 @@ class _CompareBuildsPageState extends State<CompareBuildsPage> {
     return text;
   }
 
-  int _deltaValue({
+  double _deltaValue({
     required Map<String, dynamic>? firstBuild,
     required Map<String, dynamic>? secondBuild,
     required String key,
@@ -193,8 +206,8 @@ class _CompareBuildsPageState extends State<CompareBuildsPage> {
             firstBuild: firstBuild,
             secondBuild: secondBuild,
             key: key,
-          ) !=
-          0) {
+          ).abs() >
+          0.000001) {
         count++;
       }
     }
@@ -212,7 +225,7 @@ class _CompareBuildsPageState extends State<CompareBuildsPage> {
             secondBuild: secondBuild,
             key: key,
           ) <
-          0) {
+          -0.000001) {
         count++;
       }
     }
@@ -230,7 +243,7 @@ class _CompareBuildsPageState extends State<CompareBuildsPage> {
             secondBuild: secondBuild,
             key: key,
           ) >
-          0) {
+          0.000001) {
         count++;
       }
     }

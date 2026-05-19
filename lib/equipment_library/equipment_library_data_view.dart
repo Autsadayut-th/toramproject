@@ -647,8 +647,11 @@ class _EquipmentLibraryDataViewState extends State<_EquipmentLibraryDataView> {
                 child: StatefulBuilder(
                   builder: (BuildContext context, StateSetter setDialogState) {
                     final List<EquipmentLibraryItem> selectedCategoryItems =
-                        allCategories[selectedCategory] ??
-                        const <EquipmentLibraryItem>[];
+                        _buildCategoryItemsWithLocalOverrides(
+                          allCategories: allCategories,
+                          category: selectedCategory,
+                          sourceFilterKey: selectedSourceFilterKey,
+                        );
                     final List<String> availableTypeKeys = _buildTypeFilterKeys(
                       items: selectedCategoryItems,
                       activeCategory: selectedCategory,
@@ -989,27 +992,12 @@ class _EquipmentLibraryDataViewState extends State<_EquipmentLibraryDataView> {
             final String normalizedActiveCategoryKey = _normalizedCategoryKey(
               activeCategory,
             );
-            final List<EquipmentLibraryItem>
-            candidateItems = <EquipmentLibraryItem>[
-              ...?_locallyCreatedItemsByCategoryKey[normalizedActiveCategoryKey],
-              ...(allCategories[activeCategory] ??
-                  const <EquipmentLibraryItem>[]),
-            ];
-            final Set<String> seenItemKeys = <String>{};
-            final List<EquipmentLibraryItem> allItems = candidateItems
-                .where((EquipmentLibraryItem item) {
-                  final String normalizedKey = _normalizedItemKey(item.key);
-                  if (normalizedKey.isEmpty ||
-                      !seenItemKeys.add(normalizedKey)) {
-                    return false;
-                  }
-                  return !_locallyHiddenItemKeys.contains(normalizedKey);
-                })
-                .map((EquipmentLibraryItem item) {
-                  final String normalizedKey = _normalizedItemKey(item.key);
-                  return _locallyEditedItemsByKey[normalizedKey] ?? item;
-                })
-                .toList(growable: false);
+            final List<EquipmentLibraryItem> allItems =
+                _buildCategoryItemsWithLocalOverrides(
+                  allCategories: allCategories,
+                  category: normalizedActiveCategoryKey,
+                  sourceFilterKey: _sourceFilterAll,
+                );
             final bool customFilterAvailable = allItems.any(
               _isPlayerCreatedItem,
             );
@@ -1021,9 +1009,11 @@ class _EquipmentLibraryDataViewState extends State<_EquipmentLibraryDataView> {
             final List<EquipmentLibraryItem> sourceFilteredItems;
             switch (activeSourceFilterKey) {
               case _sourceFilterPlayerCreated:
-                sourceFilteredItems = allItems
-                    .where(_isPlayerCreatedItem)
-                    .toList(growable: false);
+                sourceFilteredItems = _buildCategoryItemsWithLocalOverrides(
+                  allCategories: allCategories,
+                  category: normalizedActiveCategoryKey,
+                  sourceFilterKey: _sourceFilterPlayerCreated,
+                );
                 break;
               default:
                 sourceFilteredItems = allItems;
@@ -1132,6 +1122,41 @@ class _EquipmentLibraryDataViewState extends State<_EquipmentLibraryDataView> {
             );
           },
     );
+  }
+
+  List<EquipmentLibraryItem> _buildCategoryItemsWithLocalOverrides({
+    required Map<String, List<EquipmentLibraryItem>> allCategories,
+    required String category,
+    required String sourceFilterKey,
+  }) {
+    final String normalizedCategoryKey = _normalizedCategoryKey(category);
+    final String resolvedCategory = _resolveCategoryKey(
+      category,
+      allCategories,
+    );
+    final List<EquipmentLibraryItem> candidateItems = <EquipmentLibraryItem>[
+      ...?_locallyCreatedItemsByCategoryKey[normalizedCategoryKey],
+      ...(allCategories[resolvedCategory] ?? const <EquipmentLibraryItem>[]),
+    ];
+    final Set<String> seenItemKeys = <String>{};
+    final List<EquipmentLibraryItem> mergedItems = candidateItems
+        .where((EquipmentLibraryItem item) {
+          final String normalizedKey = _normalizedItemKey(item.key);
+          if (normalizedKey.isEmpty || !seenItemKeys.add(normalizedKey)) {
+            return false;
+          }
+          return !_locallyHiddenItemKeys.contains(normalizedKey);
+        })
+        .map((EquipmentLibraryItem item) {
+          final String normalizedKey = _normalizedItemKey(item.key);
+          return _locallyEditedItemsByKey[normalizedKey] ?? item;
+        })
+        .toList(growable: false);
+
+    if (sourceFilterKey == _sourceFilterPlayerCreated) {
+      return mergedItems.where(_isPlayerCreatedItem).toList(growable: false);
+    }
+    return mergedItems;
   }
 }
 

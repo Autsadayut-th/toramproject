@@ -44,7 +44,11 @@ class CustomEquipmentMapper {
   }
 
   static int _stablePositiveInt(String input) {
-    final int hash = input.hashCode & 0x7fffffff;
+    int hash = 0x811C9DC5;
+    for (final int unit in input.codeUnits) {
+      hash ^= unit;
+      hash = (hash * 0x01000193) & 0x7fffffff;
+    }
     return hash == 0 ? 1 : hash;
   }
 }

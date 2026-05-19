@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/custom_equipment_item.dart';
 import '../models/custom_equipment_stat.dart';
@@ -273,7 +274,10 @@ class _CustomEquipmentEditorDialogState
 
     final DateTime now = DateTime.now();
     final String name = _nameController.text.trim();
-    final String key = _buildKey(name, _category);
+    final String itemId = widget.initialItem?.id.trim().isNotEmpty == true
+        ? widget.initialItem!.id.trim()
+        : 'custom_${now.microsecondsSinceEpoch}';
+    final String key = _buildKey(itemId, _category);
     final List<CustomEquipmentStat> stats = _statDrafts
         .map((_CustomStatDraft draft) {
           return CustomEquipmentStat(
@@ -286,7 +290,7 @@ class _CustomEquipmentEditorDialogState
     final CustomEquipmentItem item =
         (widget.initialItem ??
                 CustomEquipmentItem(
-                  id: 'custom_${now.microsecondsSinceEpoch}',
+                  id: itemId,
                   key: key,
                   name: name,
                   category: _category,
@@ -310,13 +314,13 @@ class _CustomEquipmentEditorDialogState
     Navigator.of(context).pop(item);
   }
 
-  String _buildKey(String name, String category) {
-    final String normalizedName = name
+  String _buildKey(String id, String category) {
+    final String normalizedId = id
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
         .replaceAll(RegExp(r'_+'), '_')
         .replaceAll(RegExp(r'^_|_$'), '');
-    return 'custom_${category}_$normalizedName';
+    return 'custom_${category}_$normalizedId';
   }
 
   @override
@@ -465,6 +469,11 @@ class _CustomEquipmentEditorDialogState
                                       decimal: true,
                                       signed: true,
                                     ),
+                                inputFormatters: <TextInputFormatter>[
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'^-?\d*\.?\d*$'),
+                                  ),
+                                ],
                                 decoration: const InputDecoration(
                                   labelText: 'Stat Value',
                                   border: OutlineInputBorder(),

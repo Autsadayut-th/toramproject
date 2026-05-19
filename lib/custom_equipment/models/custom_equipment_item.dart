@@ -1,6 +1,8 @@
 import 'custom_equipment_stat.dart';
 
 class CustomEquipmentItem {
+  static const Object _unset = Object();
+
   const CustomEquipmentItem({
     required this.id,
     required this.key,
@@ -32,7 +34,8 @@ class CustomEquipmentItem {
   final String source;
 
   factory CustomEquipmentItem.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> rawStats = json['stats'] as List<dynamic>? ?? <dynamic>[];
+    final List<dynamic> rawStats =
+        json['stats'] as List<dynamic>? ?? <dynamic>[];
     return CustomEquipmentItem(
       id: json['id']?.toString().trim() ?? '',
       key: json['key']?.toString().trim() ?? '',
@@ -42,9 +45,8 @@ class CustomEquipmentItem {
       stats: rawStats
           .whereType<Map>()
           .map(
-            (Map raw) => CustomEquipmentStat.fromJson(
-              Map<String, dynamic>.from(raw),
-            ),
+            (Map raw) =>
+                CustomEquipmentStat.fromJson(Map<String, dynamic>.from(raw)),
           )
           .toList(growable: false),
       createdAt: _readDateTime(json['createdAt']),
@@ -86,7 +88,7 @@ class CustomEquipmentItem {
     DateTime? updatedAt,
     String? imageAssetPath,
     String? color,
-    String? notes,
+    Object? notes = _unset,
     bool? isFavorite,
     String? source,
   }) {
@@ -101,7 +103,7 @@ class CustomEquipmentItem {
       updatedAt: updatedAt ?? this.updatedAt,
       imageAssetPath: imageAssetPath ?? this.imageAssetPath,
       color: color ?? this.color,
-      notes: notes ?? this.notes,
+      notes: identical(notes, _unset) ? this.notes : notes as String?,
       isFavorite: isFavorite ?? this.isFavorite,
       source: source ?? this.source,
     );

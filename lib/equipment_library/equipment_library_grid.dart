@@ -43,29 +43,27 @@ extension _EquipmentLibraryGrid on _EquipmentLibraryDataViewState {
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (BuildContext context, int index) {
         final List<EquipmentLibraryItem?> rowItems = rows[index];
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (
-                int itemIndex = 0;
-                itemIndex < rowItems.length;
-                itemIndex++
-              ) ...<Widget>[
-                Expanded(
-                  child: rowItems[itemIndex] == null
-                      ? const SizedBox.shrink()
-                      : _buildGridCard(
-                          context: context,
-                          item: rowItems[itemIndex]!,
-                          previewLimit: previewLimit,
-                          activeCategory: activeCategory,
-                        ),
-                ),
-                if (itemIndex < rowItems.length - 1) const SizedBox(width: 10),
-              ],
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            for (
+              int itemIndex = 0;
+              itemIndex < rowItems.length;
+              itemIndex++
+            ) ...<Widget>[
+              Expanded(
+                child: rowItems[itemIndex] == null
+                    ? const SizedBox.shrink()
+                    : _buildGridCard(
+                        context: context,
+                        item: rowItems[itemIndex]!,
+                        previewLimit: previewLimit,
+                        activeCategory: activeCategory,
+                      ),
+              ),
+              if (itemIndex < rowItems.length - 1) const SizedBox(width: 10),
             ],
-          ),
+          ],
         );
       },
     );

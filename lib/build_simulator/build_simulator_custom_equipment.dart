@@ -200,6 +200,7 @@ extension _BuildSimulatorCustomEquipment on BuildSimulatorScreenState {
   Future<void> _syncCustomEquipmentItemsToCloud(
     List<CustomEquipmentItem> items, {
     required String expectedUserId,
+    Set<String> deletedItemIds = const <String>{},
   }) async {
     final String activeUserId = (_activeUserId ?? '').trim();
     if (activeUserId.isEmpty || activeUserId != expectedUserId) {
@@ -208,6 +209,7 @@ extension _BuildSimulatorCustomEquipment on BuildSimulatorScreenState {
     await _firebaseCustomEquipmentService.saveItems(
       items,
       userId: expectedUserId,
+      deletedItemIds: deletedItemIds,
     );
     if ((_activeUserId ?? '').trim() != expectedUserId) {
       return;
@@ -334,6 +336,7 @@ extension _BuildSimulatorCustomEquipment on BuildSimulatorScreenState {
       await _syncCustomEquipmentItemsToCloud(
         items,
         expectedUserId: activeUserId,
+        deletedItemIds: <String>{targetId},
       );
       return true;
     } catch (error, stackTrace) {
