@@ -98,7 +98,9 @@ class SkillTreeWidgets {
       return Center(
         child: Text(
           'No skills found for this tree.',
-          style: TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.75)),
+          style: TextStyle(
+            color: colorScheme.onSurface.withValues(alpha: 0.75),
+          ),
         ),
       );
     }
@@ -121,7 +123,9 @@ class SkillTreeWidgets {
           ],
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colorScheme.onSurface.withValues(alpha: 0.24)),
+        border: Border.all(
+          color: colorScheme.onSurface.withValues(alpha: 0.24),
+        ),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),

@@ -43,7 +43,9 @@ class ImageCacheManager {
           Container(
             width: width,
             height: height,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.24),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.24),
             child: const Center(
               child: SizedBox(
                 width: 30,
@@ -57,7 +59,9 @@ class ImageCacheManager {
           Container(
             width: width,
             height: height,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.12),
             child: const Icon(Icons.broken_image),
           ),
     );

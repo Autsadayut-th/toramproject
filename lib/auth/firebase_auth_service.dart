@@ -4,11 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthResult {
-  const AuthResult({
-    required this.success,
-    required this.message,
-    this.code,
-  });
+  const AuthResult({required this.success, required this.message, this.code});
 
   final bool success;
   final String message;
@@ -115,7 +111,8 @@ class FirebaseAuthService {
       if (gAuth.idToken == null && gAuth.accessToken == null) {
         return const AuthResult(
           success: false,
-          message: 'Google sign-in did not return a usable token. '
+          message:
+              'Google sign-in did not return a usable token. '
               '(code: missing-google-token)',
           code: 'missing-google-token',
         );

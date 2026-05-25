@@ -11,7 +11,8 @@ void main() {
     required List<AiRecommendationItem> items,
     Map<String, String> feedbackByRecommendationId = const <String, String>{},
     bool canSendFeedback = true,
-    void Function(AiRecommendationItem recommendation, String reaction)? onFeedback,
+    void Function(AiRecommendationItem recommendation, String reaction)?
+    onFeedback,
   }) {
     return MaterialApp(
       home: Scaffold(

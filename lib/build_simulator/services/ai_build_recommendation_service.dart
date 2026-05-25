@@ -249,14 +249,16 @@ class AiBuildRecommendationService {
     return false;
   }
 
-  AiRecommendationRequestException _buildRequestException(http.Response response) {
+  AiRecommendationRequestException _buildRequestException(
+    http.Response response,
+  ) {
     String errorCode = '';
-    String message = 'AI recommendation request failed (${response.statusCode})';
+    String message =
+        'AI recommendation request failed (${response.statusCode})';
     try {
       final dynamic decoded = jsonDecode(response.body);
       if (decoded is Map<String, dynamic>) {
-        errorCode =
-            decoded['errorCode']?.toString().trim().toUpperCase() ?? '';
+        errorCode = decoded['errorCode']?.toString().trim().toUpperCase() ?? '';
         final String apiMessage = decoded['message']?.toString().trim() ?? '';
         if (apiMessage.isNotEmpty) {
           message = apiMessage;

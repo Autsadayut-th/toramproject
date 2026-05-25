@@ -4,7 +4,7 @@ extension _BuildSimulatorPersistenceActions on BuildSimulatorScreenState {
   int _findBuildIndexById(String buildId) {
     return BuildPersistenceService.findBuildIndexById(_savedBuilds, buildId);
   }
-  
+
   bool _hasValidStatPointsForSave() {
     return _usedStatPoints() <= _totalStatPoints;
   }
@@ -611,4 +611,3 @@ extension _BuildSimulatorPersistenceActions on BuildSimulatorScreenState {
     });
   }
 }
-

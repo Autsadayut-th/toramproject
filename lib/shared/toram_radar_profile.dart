@@ -224,10 +224,9 @@ class ToramRadarProfile {
     required int side,
     required double minGap,
   }) {
-    final List<_AnchorNode> bucket = nodes
-        .where((node) => node.side == side)
-        .toList(growable: false)
-      ..sort((a, b) => a.adjustedY.compareTo(b.adjustedY));
+    final List<_AnchorNode> bucket =
+        nodes.where((node) => node.side == side).toList(growable: false)
+          ..sort((a, b) => a.adjustedY.compareTo(b.adjustedY));
     if (bucket.length <= 1) {
       return;
     }

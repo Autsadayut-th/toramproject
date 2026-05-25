@@ -64,10 +64,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     );
   }
 
-  void _showMessage(
-    String message, {
-    Color? backgroundColor,
-  }) {
+  void _showMessage(String message, {Color? backgroundColor}) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -184,11 +181,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       hintText: hint,
       filled: true,
       fillColor: colorScheme.surfaceContainerHighest,
-      labelStyle: TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.9)),
+      labelStyle: TextStyle(
+        color: colorScheme.onSurface.withValues(alpha: 0.9),
+      ),
       hintStyle: TextStyle(
         color: colorScheme.onSurface.withValues(alpha: 0.42),
       ),
-      prefixIcon: Icon(icon, color: colorScheme.onSurface.withValues(alpha: 0.75)),
+      prefixIcon: Icon(
+        icon,
+        color: colorScheme.onSurface.withValues(alpha: 0.75),
+      ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(

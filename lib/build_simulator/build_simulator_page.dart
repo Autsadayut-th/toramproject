@@ -44,6 +44,7 @@ part 'build_simulator_persistence_actions.dart';
 part 'build_simulator_custom_equipment.dart';
 
 enum _SummaryViewMode { metricList, itemDetails }
+
 enum _AiRecommendationUiState { loading, success, fallback, error }
 
 class BuildSimulatorScreen extends StatefulWidget {

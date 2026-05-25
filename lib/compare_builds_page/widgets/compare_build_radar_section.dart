@@ -42,11 +42,12 @@ extension _CompareBuildsRadarSection on _CompareBuildsPageState {
       ),
       growable: false,
     );
-    final List<ToramRadarLabelAnchor> anchors = ToramRadarProfile.buildLabelAnchors(
-      axisCount: metrics.length,
-      radius: 1,
-      minVerticalGap: 0.24,
-    );
+    final List<ToramRadarLabelAnchor> anchors =
+        ToramRadarProfile.buildLabelAnchors(
+          axisCount: metrics.length,
+          radius: 1,
+          minVerticalGap: 0.24,
+        );
 
     return Container(
       width: double.infinity,
@@ -120,14 +121,8 @@ extension _CompareBuildsRadarSection on _CompareBuildsPageState {
             spacing: 14,
             runSpacing: 8,
             children: [
-              _buildLegendDot(
-                color: colorScheme.primary,
-                text: 'Build A',
-              ),
-              _buildLegendDot(
-                color: colorScheme.secondary,
-                text: 'Build B',
-              ),
+              _buildLegendDot(color: colorScheme.primary, text: 'Build A'),
+              _buildLegendDot(color: colorScheme.secondary, text: 'Build B'),
             ],
           ),
         ],
@@ -214,15 +209,15 @@ extension _CompareBuildsRadarSection on _CompareBuildsPageState {
     required double right,
     required double current,
   }) {
-    final double maxRef = math.max(metric.cap, math.max(left.abs(), right.abs()));
+    final double maxRef = math.max(
+      metric.cap,
+      math.max(left.abs(), right.abs()),
+    );
     if (maxRef <= 0) {
       return 0;
     }
     final double ratio = ((current < 0 ? 0 : current) / maxRef).clamp(0.0, 1.0);
-    return ToramRadarProfile.normalizeRatio(
-      ratio: ratio,
-      curve: metric.curve,
-    );
+    return ToramRadarProfile.normalizeRatio(ratio: ratio, curve: metric.curve);
   }
 }
 

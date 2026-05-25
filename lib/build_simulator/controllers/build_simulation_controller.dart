@@ -111,8 +111,8 @@ class BuildSimulationController {
           mainToAllowedSubTypes: request.mainToAllowedSubTypes,
         );
 
-    final Map<String, num> summary = BuildCalculatorService
-        .calculateSummaryFromContext(
+    final Map<String, num> summary =
+        BuildCalculatorService.calculateSummaryFromContext(
           context: context,
           character: request.character,
           level: request.level,
@@ -166,8 +166,8 @@ class BuildSimulationController {
     required BuildSimulationRequest request,
     required BuildCalculationContext cachedContext,
   }) {
-    final Map<String, num> summary = BuildCalculatorService
-        .calculateSummaryFromContext(
+    final Map<String, num> summary =
+        BuildCalculatorService.calculateSummaryFromContext(
           context: cachedContext,
           character: request.character,
           level: request.level,
