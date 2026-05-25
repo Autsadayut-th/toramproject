@@ -61,22 +61,30 @@ class AppMobileBottomNavigationBar extends StatelessWidget {
         }
       },
       items: const <BottomNavigationBarItem>[
-        BottomNavigationBarItem(icon: Icon(Icons.build), label: 'Build'),
         BottomNavigationBarItem(
-          icon: Icon(Icons.menu_book_outlined),
+          icon: Icon(Icons.build, semanticLabel: 'Build Simulator'),
+          label: 'Build',
+          tooltip: 'Build Simulator',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.menu_book_outlined, semanticLabel: 'Equipment Library'),
           label: 'Equip',
+          tooltip: 'Equipment Library',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.track_changes),
+          icon: Icon(Icons.track_changes, semanticLabel: 'Critical Simulator'),
           label: 'Critical',
+          tooltip: 'Critical Simulator',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.bookmark_border),
+          icon: Icon(Icons.bookmark_border, semanticLabel: 'Saved Builds'),
           label: 'Saved',
+          tooltip: 'Saved Builds',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.compare_arrows),
+          icon: Icon(Icons.compare_arrows, semanticLabel: 'Compare Builds'),
           label: 'Compare',
+          tooltip: 'Compare Builds',
         ),
       ],
     );

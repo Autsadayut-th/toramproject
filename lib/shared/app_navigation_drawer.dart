@@ -97,19 +97,22 @@ class AppNavigationDrawer extends StatelessWidget {
                             ),
                           ),
                           padding: const EdgeInsets.all(4),
-                          child: Image.asset(
-                            _appLogoAssetPath,
-                            fit: BoxFit.contain,
-                            gaplessPlayback: true,
-                            errorBuilder:
-                                (
-                                  BuildContext context,
-                                  Object _,
-                                  StackTrace? __,
-                                ) => Icon(
-                                  Icons.auto_awesome,
-                                  color: colorScheme.onSurface,
-                                ),
+                          child: Semantics(
+                            label: 'Toram Build Tools logo',
+                            child: Image.asset(
+                              _appLogoAssetPath,
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
+                              errorBuilder:
+                                  (
+                                    BuildContext context,
+                                    Object _,
+                                    StackTrace? __,
+                                  ) => Icon(
+                                    Icons.auto_awesome,
+                                    color: colorScheme.onSurface,
+                                  ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -126,12 +129,15 @@ class AppNavigationDrawer extends StatelessWidget {
                       ],
                     ),
                   ),
-                  _tile(
-                    context: context,
-                    icon: Icons.build,
-                    label: 'Build Simulator',
-                    selected: currentPage == AppNavigationPage.build,
-                    onTap: onOpenBuild,
+                  Semantics(
+                    label: 'Navigate to Build Simulator',
+                    child: _tile(
+                      context: context,
+                      icon: Icons.build,
+                      label: 'Build Simulator',
+                      selected: currentPage == AppNavigationPage.build,
+                      onTap: onOpenBuild,
+                    ),
                   ),
                   if (!showBuildOnly)
                     _tile(
