@@ -9,14 +9,22 @@ extension _CompareBuildsStatsTableSection on _CompareBuildsPageState {
   }) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final List<({String key, double left, double right, double delta})> rows =
-        _CompareBuildsPageState._compareKeys.map((String key) {
-          final double leftValue = _summaryValue(firstBuild, key);
-          final double rightValue = _summaryValue(secondBuild, key);
-          final double delta = rightValue - leftValue;
-          return (key: key, left: leftValue, right: rightValue, delta: delta);
-        }).toList(growable: false);
+        _CompareBuildsPageState._compareKeys
+            .map((String key) {
+              final double leftValue = _summaryValue(firstBuild, key);
+              final double rightValue = _summaryValue(secondBuild, key);
+              final double delta = rightValue - leftValue;
+              return (
+                key: key,
+                left: leftValue,
+                right: rightValue,
+                delta: delta,
+              );
+            })
+            .toList(growable: false);
 
-    final List<({String key, double left, double right, double delta})> filtered = rows
+    final List<({String key, double left, double right, double delta})>
+    filtered = rows
         .where((({String key, double left, double right, double delta}) row) {
           if (!showOnlyDifferences) {
             return true;
@@ -48,7 +56,9 @@ extension _CompareBuildsStatsTableSection on _CompareBuildsPageState {
         ),
         child: Text(
           'No differences found in current filter.',
-          style: TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.75)),
+          style: TextStyle(
+            color: colorScheme.onSurface.withValues(alpha: 0.75),
+          ),
         ),
       );
     }
@@ -65,66 +75,68 @@ extension _CompareBuildsStatsTableSection on _CompareBuildsPageState {
         DataColumn(label: Text('Build B')),
         DataColumn(label: Text('Delta')),
       ],
-      rows: filtered.map((({String key, double left, double right, double delta}) row) {
-        final String deltaText = row.delta > 0
-            ? '+${_formatStatValue(row.key, row.delta)}'
-            : _formatStatValue(row.key, row.delta);
-        final Color deltaColor = row.delta > 0
-            ? colorScheme.primary
-            : row.delta < 0
-            ? colorScheme.error
-            : colorScheme.onSurface.withValues(alpha: 0.75);
-        final Color rowBorderColor = row.delta == 0
-            ? colorScheme.onSurface.withValues(alpha: 0.04)
-            : deltaColor.withValues(alpha: 0.30);
-        return DataRow(
-          color: WidgetStatePropertyAll(
-            row.delta == 0
-                ? Colors.transparent
-                : deltaColor.withValues(alpha: 0.06),
-          ),
-          cells: <DataCell>[
-            DataCell(
-              Text(
-                row.key,
-                style: TextStyle(color: colorScheme.onSurface),
+      rows: filtered
+          .map((({String key, double left, double right, double delta}) row) {
+            final String deltaText = row.delta > 0
+                ? '+${_formatStatValue(row.key, row.delta)}'
+                : _formatStatValue(row.key, row.delta);
+            final Color deltaColor = row.delta > 0
+                ? colorScheme.primary
+                : row.delta < 0
+                ? colorScheme.error
+                : colorScheme.onSurface.withValues(alpha: 0.75);
+            final Color rowBorderColor = row.delta == 0
+                ? colorScheme.onSurface.withValues(alpha: 0.04)
+                : deltaColor.withValues(alpha: 0.30);
+            return DataRow(
+              color: WidgetStatePropertyAll(
+                row.delta == 0
+                    ? Colors.transparent
+                    : deltaColor.withValues(alpha: 0.06),
               ),
-            ),
-            DataCell(
-              Text(
-                _formatStatValue(row.key, row.left),
-                style: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: 0.75),
+              cells: <DataCell>[
+                DataCell(
+                  Text(row.key, style: TextStyle(color: colorScheme.onSurface)),
                 ),
-              ),
-            ),
-            DataCell(
-              Text(
-                _formatStatValue(row.key, row.right),
-                style: TextStyle(
-                  color: colorScheme.onSurface.withValues(alpha: 0.75),
-                ),
-              ),
-            ),
-            DataCell(
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: rowBorderColor),
-                ),
-                child: Text(
-                  deltaText,
-                  style: TextStyle(
-                    color: deltaColor,
-                    fontWeight: FontWeight.w700,
+                DataCell(
+                  Text(
+                    _formatStatValue(row.key, row.left),
+                    style: TextStyle(
+                      color: colorScheme.onSurface.withValues(alpha: 0.75),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
-        );
-      }).toList(growable: false),
+                DataCell(
+                  Text(
+                    _formatStatValue(row.key, row.right),
+                    style: TextStyle(
+                      color: colorScheme.onSurface.withValues(alpha: 0.75),
+                    ),
+                  ),
+                ),
+                DataCell(
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: rowBorderColor),
+                    ),
+                    child: Text(
+                      deltaText,
+                      style: TextStyle(
+                        color: deltaColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          })
+          .toList(growable: false),
     );
 
     return LayoutBuilder(

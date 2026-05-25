@@ -48,9 +48,7 @@ class BuildRecommendationController {
     );
   }
 
-  List<AiRecommendationItem> buildFallbackItems(
-    List<String> recommendations,
-  ) {
+  List<AiRecommendationItem> buildFallbackItems(List<String> recommendations) {
     return recommendations
         .map((String message) {
           return AiRecommendationItem.fromText(

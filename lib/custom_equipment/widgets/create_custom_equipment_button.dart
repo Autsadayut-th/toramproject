@@ -16,15 +16,12 @@ class CreateCustomEquipmentButton extends StatelessWidget {
   final String label;
 
   Future<void> _openDialog(BuildContext context) async {
-    final CustomEquipmentItem? item =
-        await showDialog<CustomEquipmentItem>(
-          context: context,
-          builder: (BuildContext context) {
-            return CustomEquipmentEditorDialog(
-              initialCategory: initialCategory,
-            );
-          },
-        );
+    final CustomEquipmentItem? item = await showDialog<CustomEquipmentItem>(
+      context: context,
+      builder: (BuildContext context) {
+        return CustomEquipmentEditorDialog(initialCategory: initialCategory);
+      },
+    );
     if (item == null) {
       return;
     }

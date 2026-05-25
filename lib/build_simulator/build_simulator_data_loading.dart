@@ -15,13 +15,12 @@ extension _BuildSimulatorDataLoading on BuildSimulatorScreenState {
       onDeleteCustomEquipmentById: _onDeleteCustomEquipmentById,
       onClearAllData: _onClearAll,
       onGenerateAiRecommendations: _generateAiRecommendationsNow,
-      onSubmitRecommendationFeedback: (
-        AiRecommendationItem recommendation,
-        String reaction,
-      ) => _onRecommendationFeedback(
-        recommendation: recommendation,
-        reaction: reaction,
-      ),
+      onSubmitRecommendationFeedback:
+          (AiRecommendationItem recommendation, String reaction) =>
+              _onRecommendationFeedback(
+                recommendation: recommendation,
+                reaction: reaction,
+              ),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {

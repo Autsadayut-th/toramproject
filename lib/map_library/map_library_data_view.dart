@@ -247,17 +247,13 @@ class _MapLibraryDataViewState extends State<_MapLibraryDataView> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: colorScheme.onSurface.withValues(
-                              alpha: 0.2,
-                            ),
+                            color: colorScheme.onSurface.withValues(alpha: 0.2),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: colorScheme.onSurface.withValues(
-                              alpha: 0.2,
-                            ),
+                            color: colorScheme.onSurface.withValues(alpha: 0.2),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -317,7 +313,7 @@ class _MapLibraryDataViewState extends State<_MapLibraryDataView> {
               ),
             ),
             Expanded(
-                  child: filteredItems.isEmpty
+              child: filteredItems.isEmpty
                   ? Center(
                       child: Text(
                         'No maps found.',

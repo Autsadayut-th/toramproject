@@ -715,15 +715,16 @@ class _BuildStatsSummaryDrawerState extends State<_BuildStatsSummaryDrawer> {
                               !_showAllMobileRecommendations;
                         });
                       },
-                      onFeedback: (
-                        AiRecommendationItem recommendation,
-                        String reaction,
-                      ) {
-                        coordinator.submitRecommendationFeedback(
-                          recommendation: recommendation,
-                          reaction: reaction,
-                        );
-                      },
+                      onFeedback:
+                          (
+                            AiRecommendationItem recommendation,
+                            String reaction,
+                          ) {
+                            coordinator.submitRecommendationFeedback(
+                              recommendation: recommendation,
+                              reaction: reaction,
+                            );
+                          },
                       isSmallScreen: true,
                       useCardShadow: false,
                     ),
@@ -760,35 +761,37 @@ class _BuildStatsSummaryDrawerState extends State<_BuildStatsSummaryDrawer> {
                     buildNameController: _buildNameController,
                     onSaveBuild: _onSaveBuild,
                     onImportCode: _onRequestImportBuildShareCode,
-                    savedBuilds: visibleSavedBuilds.asMap().entries.map((
-                      MapEntry<int, Map<String, dynamic>> entry,
-                    ) {
-                      final int index = entry.key;
-                      final Map<String, dynamic> build = entry.value;
-                      final String buildId = _buildIdOf(build);
-                      final bool canControl = buildId.isNotEmpty;
-                      return SaveBuildEntry(
-                        name: _buildNameOf(build, index),
-                        codeLine: _savedBuildCodeLine(build),
-                        savedAtLine: _savedBuildSavedAtLine(build),
-                        onTap: canControl
-                            ? () {
-                                coordinator.loadBuildById(buildId);
-                                Navigator.of(context).pop();
-                              }
-                            : null,
-                        onLoad: canControl
-                            ? () {
-                                coordinator.loadBuildById(buildId);
-                                Navigator.of(context).pop();
-                              }
-                            : null,
-                        onDelete: canControl
-                            ? () => coordinator.deleteBuildById(buildId)
-                            : null,
-                        onShare: () => _onCopyBuildShareCode(build),
-                      );
-                    }).toList(growable: false),
+                    savedBuilds: visibleSavedBuilds
+                        .asMap()
+                        .entries
+                        .map((MapEntry<int, Map<String, dynamic>> entry) {
+                          final int index = entry.key;
+                          final Map<String, dynamic> build = entry.value;
+                          final String buildId = _buildIdOf(build);
+                          final bool canControl = buildId.isNotEmpty;
+                          return SaveBuildEntry(
+                            name: _buildNameOf(build, index),
+                            codeLine: _savedBuildCodeLine(build),
+                            savedAtLine: _savedBuildSavedAtLine(build),
+                            onTap: canControl
+                                ? () {
+                                    coordinator.loadBuildById(buildId);
+                                    Navigator.of(context).pop();
+                                  }
+                                : null,
+                            onLoad: canControl
+                                ? () {
+                                    coordinator.loadBuildById(buildId);
+                                    Navigator.of(context).pop();
+                                  }
+                                : null,
+                            onDelete: canControl
+                                ? () => coordinator.deleteBuildById(buildId)
+                                : null,
+                            onShare: () => _onCopyBuildShareCode(build),
+                          );
+                        })
+                        .toList(growable: false),
                   ),
                 ),
               ],

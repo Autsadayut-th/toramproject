@@ -99,8 +99,9 @@ void main() {
     final AiBuildAnalysis result = analyzer.analyze(context);
 
     expect(
-      result.recommendations
-          .any((String r) => r.contains('Refine Main Weapon')),
+      result.recommendations.any(
+        (String r) => r.contains('Refine Main Weapon'),
+      ),
       isTrue,
     );
   });
@@ -133,25 +134,20 @@ void main() {
     final AiBuildAnalysis result = analyzer.analyze(context);
 
     expect(
-      result.recommendations
-          .any((String r) => r.contains('Refine Main Weapon')),
+      result.recommendations.any(
+        (String r) => r.contains('Refine Main Weapon'),
+      ),
       isFalse,
     );
   });
 
   test('detects low HP for level', () {
     final AiBuildContext context = AiBuildContext.fromInput(
-      makeInput(
-        level: 200,
-        summaryOverrides: const <String, num>{'HP': 100},
-      ),
+      makeInput(level: 200, summaryOverrides: const <String, num>{'HP': 100}),
     );
     final AiBuildAnalysis result = analyzer.analyze(context);
 
-    expect(
-      result.recommendations.any((String r) => r.contains('HP')),
-      isTrue,
-    );
+    expect(result.recommendations.any((String r) => r.contains('HP')), isTrue);
     expect(result.priorityStats, contains('HP'));
   });
 }

@@ -67,7 +67,10 @@ class AppMobileBottomNavigationBar extends StatelessWidget {
           tooltip: 'Build Simulator',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.menu_book_outlined, semanticLabel: 'Equipment Library'),
+          icon: Icon(
+            Icons.menu_book_outlined,
+            semanticLabel: 'Equipment Library',
+          ),
           label: 'Equip',
           tooltip: 'Equipment Library',
         ),

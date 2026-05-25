@@ -1040,5 +1040,3 @@ extension _BuildSimulatorScreenSectionsUI on BuildSimulatorScreenState {
     );
   }
 }
-
-

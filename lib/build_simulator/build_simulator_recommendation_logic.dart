@@ -529,9 +529,8 @@ extension _BuildSimulatorRecommendationLogic on BuildSimulatorScreenState {
         return;
       }
       _setUiState(() {
-        _recommendationItems = _buildRecommendationController.buildFallbackItems(
-          _recommendations,
-        );
+        _recommendationItems = _buildRecommendationController
+            .buildFallbackItems(_recommendations);
         _showAllRecommendations = false;
         _isAiRecommendationLoading = false;
         _aiRecommendationUiState = _AiRecommendationUiState.error;

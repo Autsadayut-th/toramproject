@@ -11,19 +11,10 @@ void main() {
           'key': 'iron_sword',
           'name': 'Iron Sword',
           'type': '1H_SWORD',
-          'display': <String, dynamic>{
-            'name': 'Iron Sword',
-            'color': 'white',
-          },
-          'base': <String, dynamic>{
-            'atk': 50,
-            'stability': 70,
-          },
+          'display': <String, dynamic>{'name': 'Iron Sword', 'color': 'white'},
+          'base': <String, dynamic>{'atk': 50, 'stability': 70},
           'stats': <Map<String, dynamic>>[
-            <String, dynamic>{
-              'stat_key': 'str',
-              'value': 5,
-            },
+            <String, dynamic>{'stat_key': 'str', 'value': 5},
           ],
         },
       );
@@ -42,9 +33,7 @@ void main() {
           'id': 42,
           'name': 'Dark Crystal Staff',
           'type': 'STAFF',
-          'display': <String, dynamic>{
-            'color': 'purple',
-          },
+          'display': <String, dynamic>{'color': 'purple'},
         },
       );
 
@@ -54,11 +43,7 @@ void main() {
 
     test('handles missing display fields gracefully', () {
       final EquipmentLibraryItem item = EquipmentLibraryItem.fromJson(
-        const <String, dynamic>{
-          'id': 10,
-          'name': 'Test',
-          'type': 'BOW',
-        },
+        const <String, dynamic>{'id': 10, 'name': 'Test', 'type': 'BOW'},
       );
 
       expect(item.color, 'unknown');
@@ -73,20 +58,19 @@ void main() {
           'key': 'plate_armor',
           'name': 'Plate Armor',
           'type': 'ARMOR',
-          'base': <String, dynamic>{
-            'def': 100,
-            'mdef': 50,
-          },
+          'base': <String, dynamic>{'def': 100, 'mdef': 50},
         },
       );
 
-      final Iterable<EquipmentStat> defStats =
-          item.stats.where((EquipmentStat s) => s.statKey == 'def');
+      final Iterable<EquipmentStat> defStats = item.stats.where(
+        (EquipmentStat s) => s.statKey == 'def',
+      );
       expect(defStats, isNotEmpty);
       expect(defStats.first.value, 100);
 
-      final Iterable<EquipmentStat> mdefStats =
-          item.stats.where((EquipmentStat s) => s.statKey == 'mdef');
+      final Iterable<EquipmentStat> mdefStats = item.stats.where(
+        (EquipmentStat s) => s.statKey == 'mdef',
+      );
       expect(mdefStats, isNotEmpty);
       expect(mdefStats.first.value, 50);
     });
@@ -98,9 +82,7 @@ void main() {
           'key': 'refined_sword',
           'name': 'Refined Sword',
           'type': '1H_SWORD',
-          'upgrade': <String, dynamic>{
-            'from': 'basic_sword',
-          },
+          'upgrade': <String, dynamic>{'from': 'basic_sword'},
         },
       );
 

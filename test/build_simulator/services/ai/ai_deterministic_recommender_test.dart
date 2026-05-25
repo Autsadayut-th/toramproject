@@ -76,10 +76,7 @@ void main() {
 
   test('suggests filling missing equipment slots', () {
     final AiBuildContext context = AiBuildContext.fromInput(
-      makeInput(
-        mainWeaponId: null,
-        armorId: null,
-      ),
+      makeInput(mainWeaponId: null, armorId: null),
     );
     final List<AiRecommendationItem> items = recommender.suggest(context);
 
@@ -95,18 +92,12 @@ void main() {
 
   test('suggests refine targets at high levels', () {
     final AiBuildContext context = AiBuildContext.fromInput(
-      makeInput(
-        level: 150,
-        enhanceMain: 2,
-        enhanceArmor: 1,
-      ),
+      makeInput(level: 150, enhanceMain: 2, enhanceArmor: 1),
     );
     final List<AiRecommendationItem> items = recommender.suggest(context);
 
     expect(
-      items.any(
-        (AiRecommendationItem item) => item.category == 'upgrade_path',
-      ),
+      items.any((AiRecommendationItem item) => item.category == 'upgrade_path'),
       isTrue,
     );
   });

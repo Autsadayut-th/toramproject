@@ -68,8 +68,9 @@ void main() {
   }
 
   test('returns empty list when ruleSet is null', () {
-    final AiBuildContext context =
-        AiBuildContext.fromInput(makeInput(ruleSet: null));
+    final AiBuildContext context = AiBuildContext.fromInput(
+      makeInput(ruleSet: null),
+    );
     final List<String> result = engine.evaluate(context);
     expect(result, isEmpty);
   });
@@ -95,15 +96,13 @@ void main() {
       refineRules: const <String, dynamic>{},
     );
 
-    final AiBuildContext context =
-        AiBuildContext.fromInput(makeInput(ruleSet: ruleSet, level: 100));
+    final AiBuildContext context = AiBuildContext.fromInput(
+      makeInput(ruleSet: ruleSet, level: 100),
+    );
     final List<String> result = engine.evaluate(context);
 
     expect(result, isNotEmpty);
-    expect(
-      result.any((String r) => r.contains('element')),
-      isTrue,
-    );
+    expect(result.any((String r) => r.contains('element')), isTrue);
   });
 
   test('skips element check when level is below 60', () {
@@ -115,23 +114,19 @@ void main() {
       elementRules: const <String, dynamic>{
         'element_system': <String, dynamic>{
           'damage_bonus': 0.25,
-          'element_advantage': <String, dynamic>{
-            'fire': 'earth',
-          },
+          'element_advantage': <String, dynamic>{'fire': 'earth'},
         },
       },
       statScalingRules: const <String, dynamic>{},
       refineRules: const <String, dynamic>{},
     );
 
-    final AiBuildContext context =
-        AiBuildContext.fromInput(makeInput(ruleSet: ruleSet, level: 30));
+    final AiBuildContext context = AiBuildContext.fromInput(
+      makeInput(ruleSet: ruleSet, level: 30),
+    );
     final List<String> result = engine.evaluate(context);
 
-    expect(
-      result.any((String r) => r.contains('element')),
-      isFalse,
-    );
+    expect(result.any((String r) => r.contains('element')), isFalse);
   });
 
   test('detects duplicate crysta in same equipment', () {
@@ -161,9 +156,6 @@ void main() {
     );
     final List<String> result = engine.evaluate(context);
 
-    expect(
-      result.any((String r) => r.contains('Duplicate crysta')),
-      isTrue,
-    );
+    expect(result.any((String r) => r.contains('Duplicate crysta')), isTrue);
   });
 }

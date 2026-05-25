@@ -96,10 +96,7 @@ void main() {
     });
 
     test('handles non-finite values', () {
-      expect(
-        AiRecommendationItem.normalizeConfidence(double.infinity),
-        0.5,
-      );
+      expect(AiRecommendationItem.normalizeConfidence(double.infinity), 0.5);
       expect(AiRecommendationItem.normalizeConfidence(double.nan), 0.5);
     });
   });

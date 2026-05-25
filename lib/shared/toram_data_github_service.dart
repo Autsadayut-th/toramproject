@@ -31,10 +31,7 @@ class ToramDataGithubService {
       return cached;
     }
 
-    final Future<dynamic> future = _fetchJson(
-      normalizedPath,
-      timeout: timeout,
-    );
+    final Future<dynamic> future = _fetchJson(normalizedPath, timeout: timeout);
     _jsonCache[normalizedPath] = future;
     return future.catchError((Object error) {
       _jsonCache.remove(normalizedPath);

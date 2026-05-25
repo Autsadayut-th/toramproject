@@ -288,7 +288,10 @@ class _EquipmentSlotSelectorState extends State<EquipmentSlotSelector> {
       if (!_itemMatchesInlineSearch(item: item, parsed: parsed)) {
         continue;
       }
-      scored.add((item: item, score: _inlineMatchScore(item: item, parsed: parsed)));
+      scored.add((
+        item: item,
+        score: _inlineMatchScore(item: item, parsed: parsed),
+      ));
     }
     scored.sort((a, b) {
       final int byScore = b.score.compareTo(a.score);
@@ -510,15 +513,26 @@ class _EquipmentSlotSelectorState extends State<EquipmentSlotSelector> {
       case 'color':
         return scoreField(color);
       case 'stat':
-        return _itemStatKeyMatches(item: item, query: term, exact: true) ? 90 : 50;
+        return _itemStatKeyMatches(item: item, query: term, exact: true)
+            ? 90
+            : 50;
       default:
         final int nameScore = scoreField(name);
-        final int keyScore = widget.inlineSearchByNameOnly ? 0 : scoreField(key);
+        final int keyScore = widget.inlineSearchByNameOnly
+            ? 0
+            : scoreField(key);
         final int typeScore = scoreField(type);
         final int colorScore = scoreField(color);
-        final int statScore = _itemStatKeyMatches(item: item, query: term) ? 45 : 0;
-        return <int>[nameScore, keyScore, typeScore, colorScore, statScore]
-            .reduce((int a, int b) => a > b ? a : b);
+        final int statScore = _itemStatKeyMatches(item: item, query: term)
+            ? 45
+            : 0;
+        return <int>[
+          nameScore,
+          keyScore,
+          typeScore,
+          colorScore,
+          statScore,
+        ].reduce((int a, int b) => a > b ? a : b);
     }
   }
 

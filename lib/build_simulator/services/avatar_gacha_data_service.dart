@@ -35,17 +35,12 @@ class AvatarStatOption {
   final String label;
 
   EquipmentStat toEquipmentStat() {
-    return EquipmentStat(
-      statKey: statKey,
-      value: value,
-      valueType: valueType,
-    );
+    return EquipmentStat(statKey: statKey, value: value, valueType: valueType);
   }
 }
 
 class AvatarGachaDataService {
-  static const String _avatarStatsAssetPath =
-      'items/gacha/avatar_stats.json';
+  static const String _avatarStatsAssetPath = 'items/gacha/avatar_stats.json';
   static const String _avatarRulesAssetPath = 'rules/avatar_rules.json';
 
   static const Map<String, String> _internalStatKeyBySource = <String, String>{
@@ -142,8 +137,7 @@ class AvatarGachaDataService {
     final Map<String, dynamic> rules = await _loadRules();
 
     final Map<String, dynamic> avatarRules =
-        (rules['avatar_rules'] as Map<String, dynamic>?) ??
-        <String, dynamic>{};
+        (rules['avatar_rules'] as Map<String, dynamic>?) ?? <String, dynamic>{};
     final List<String> sections =
         (avatarRules['sections_name'] as List<dynamic>?)
             ?.map((dynamic value) => value.toString().trim())
@@ -152,7 +146,8 @@ class AvatarGachaDataService {
         const <String>['top', 'bottom', 'accessory'];
 
     final List<AvatarStatOption> options = <AvatarStatOption>[];
-    for (final Map<String, dynamic> row in dataRows.whereType<Map<String, dynamic>>()) {
+    for (final Map<String, dynamic> row
+        in dataRows.whereType<Map<String, dynamic>>()) {
       final String sourceStat = row['stat']?.toString().trim() ?? '';
       final String internalStatKey = _internalStatKeyBySource[sourceStat] ?? '';
       if (internalStatKey.isEmpty) {
@@ -193,12 +188,12 @@ class AvatarGachaDataService {
 
     return AvatarGachaConfig(
       sections: sections,
-      slotsPerSection:
-          (avatarRules['slots_per_section'] as num?)?.toInt() ?? 3,
+      slotsPerSection: (avatarRules['slots_per_section'] as num?)?.toInt() ?? 3,
       noDuplicateStatInSameSection:
           avatarRules['no_duplicate_stat_in_same_section'] == true,
       slot3RequiresSlot2:
-          ((avatarRules['slot_unlock_rule'] as Map<String, dynamic>?)?['slot3_requires_slot2']) ==
+          ((avatarRules['slot_unlock_rule']
+              as Map<String, dynamic>?)?['slot3_requires_slot2']) ==
           true,
       options: options.toList(growable: false),
     );

@@ -61,7 +61,8 @@ class BuildSimulatorCoordinator extends ChangeNotifier {
   Map<String, num> get summary => _summary;
   List<Map<String, dynamic>> get selectedItemDetails => _selectedItemDetails;
   List<String> get aiRecommendations => _aiRecommendations;
-  List<AiRecommendationItem> get aiRecommendationItems => _aiRecommendationItems;
+  List<AiRecommendationItem> get aiRecommendationItems =>
+      _aiRecommendationItems;
   Map<String, String> get feedbackByRecommendationId =>
       _feedbackByRecommendationId;
   bool get isAiRecommendationLoading => _isAiRecommendationLoading;
@@ -157,19 +158,19 @@ class BuildSimulatorCoordinator extends ChangeNotifier {
     _summary = Map<String, num>.unmodifiable(nextSummary);
     _selectedItemDetails = List<Map<String, dynamic>>.unmodifiable(
       selectedItemDetails.map((Map<String, dynamic> item) {
-          final Map<String, dynamic> copy = Map<String, dynamic>.from(item);
-          final dynamic rawStats = item['stats'];
-          if (rawStats is List) {
-            copy['stats'] = List<Map<String, dynamic>>.unmodifiable(
-              rawStats.whereType<Map>().map((Map<dynamic, dynamic> stat) {
-                return Map<String, dynamic>.unmodifiable(
-                  Map<String, dynamic>.from(stat),
-                );
-              }),
-            );
-          }
-          return Map<String, dynamic>.unmodifiable(copy);
-        }),
+        final Map<String, dynamic> copy = Map<String, dynamic>.from(item);
+        final dynamic rawStats = item['stats'];
+        if (rawStats is List) {
+          copy['stats'] = List<Map<String, dynamic>>.unmodifiable(
+            rawStats.whereType<Map>().map((Map<dynamic, dynamic> stat) {
+              return Map<String, dynamic>.unmodifiable(
+                Map<String, dynamic>.from(stat),
+              );
+            }),
+          );
+        }
+        return Map<String, dynamic>.unmodifiable(copy);
+      }),
     );
     _aiRecommendations = List<String>.unmodifiable(aiRecommendations);
     _aiRecommendationItems = List<AiRecommendationItem>.unmodifiable(
