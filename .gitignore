@@ -13,6 +13,8 @@
 migrate_working_dir/
 .env
 .env.local
+.codex-tmp/
+COMMANDS_CHEATSHEET.md
 
 # IntelliJ related
 *.iml

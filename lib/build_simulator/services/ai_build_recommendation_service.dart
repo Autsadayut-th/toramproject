@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:http/http.dart' as http;
 
 import 'ai_recommendation_request_payload.dart';
@@ -51,7 +53,9 @@ class AiRecommendationRequestException implements Exception {
 }
 
 class AiBuildRecommendationService {
-  const AiBuildRecommendationService();
+  const AiBuildRecommendationService({this.authTokenProvider});
+
+  final Future<String?> Function()? authTokenProvider;
 
   static const Duration _cacheTtl = Duration(minutes: 5);
   static const int _maxAttempts = 2;
@@ -60,6 +64,32 @@ class AiBuildRecommendationService {
   static final Uri? _configuredEndpoint = _computeConfiguredEndpoint();
   static final Map<String, _AiRecommendationCacheEntry> _cache =
       <String, _AiRecommendationCacheEntry>{};
+
+  Future<String?> _resolveAuthToken() async {
+    if (authTokenProvider != null) {
+      try {
+        final String? token = await authTokenProvider!.call();
+        final String trimmed = token?.trim() ?? '';
+        return trimmed.isEmpty ? null : trimmed;
+      } catch (_) {
+        return null;
+      }
+    }
+    try {
+      if (Firebase.apps.isEmpty) {
+        return null;
+      }
+      final User? user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        return null;
+      }
+      final String? token = await user.getIdToken();
+      final String trimmed = token?.trim() ?? '';
+      return trimmed.isEmpty ? null : trimmed;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<AiBuildRecommendationResult> fetchRecommendations({
     required AiRecommendationRequestPayload payload,
@@ -74,17 +104,16 @@ class AiBuildRecommendationService {
     }
 
     final Uri endpoint = _resolveEndpoint();
+    final String? authToken = await _resolveAuthToken();
+    final Map<String, String> headers = <String, String>{
+      'Content-Type': 'application/json',
+      if (authToken != null) 'Authorization': 'Bearer $authToken',
+    };
     Object? lastError;
     for (int attempt = 0; attempt < _maxAttempts; attempt++) {
       try {
         final http.Response response = await http
-            .post(
-              endpoint,
-              headers: const <String, String>{
-                'Content-Type': 'application/json',
-              },
-              body: jsonEncode(payloadMap),
-            )
+            .post(endpoint, headers: headers, body: jsonEncode(payloadMap))
             .timeout(timeout);
 
         if (_isRetryableStatusCode(response.statusCode) &&

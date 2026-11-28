@@ -112,4 +112,21 @@ void main() {
       baseline.updatedAt.toIso8601String(),
     );
   });
+
+  test('isolates stored custom items per userId', () async {
+    await storage.upsertItem(sampleItem(id: 'item-a'), userId: 'user-a');
+    await storage.upsertItem(sampleItem(id: 'item-b'), userId: 'user-b');
+
+    final List<CustomEquipmentItem> itemsA = await storage.loadItems(
+      userId: 'user-a',
+    );
+    final List<CustomEquipmentItem> itemsB = await storage.loadItems(
+      userId: 'user-b',
+    );
+    final List<CustomEquipmentItem> guestItems = await storage.loadItems();
+
+    expect(itemsA.map((CustomEquipmentItem e) => e.id), <String>['item-a']);
+    expect(itemsB.map((CustomEquipmentItem e) => e.id), <String>['item-b']);
+    expect(guestItems, isEmpty);
+  });
 }

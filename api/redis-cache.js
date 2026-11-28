@@ -1,46 +1,64 @@
-// Redis cache implementation
 const redis = require('redis');
 
-// Create Redis client
-let redisClient;
+const DEFAULT_AI_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+let redisClient = null;
 let isRedisConnected = false;
+let connectPromise = null;
 
-async function connectRedis() {
-  try {
-    redisClient = redis.createClient({
-      url: process.env.REDIS_URL || 'redis://localhost:6379'
-    });
-
-    redisClient.on('error', (err) => {
-      console.error('Redis Client Error:', err);
-      isRedisConnected = false;
-    });
-
-    await redisClient.connect();
-    isRedisConnected = true;
-    console.log('✅ Redis connected successfully');
-  } catch (error) {
-    console.error('❌ Failed to connect to Redis:', error);
-    isRedisConnected = false;
-    // Don't throw error - allow fallback to in-memory cache
+function resolveAiCacheTtlMs() {
+  const configured = Number(process.env.AI_CACHE_TTL_MS ?? '');
+  if (Number.isFinite(configured) && configured >= 10000 && configured <= 3600000) {
+    return Math.floor(configured);
   }
+  return DEFAULT_AI_CACHE_TTL_MS;
 }
 
-// Initialize Redis connection
-connectRedis().catch(console.error);
+function isRedisEnabled() {
+  return Boolean(String(process.env.REDIS_URL || '').trim());
+}
 
-const DEFAULT_AI_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+async function ensureRedisConnected() {
+  if (!isRedisEnabled()) {
+    return false;
+  }
+  if (isRedisConnected && redisClient) {
+    return true;
+  }
+  if (connectPromise) {
+    return connectPromise;
+  }
+
+  connectPromise = (async () => {
+    try {
+      redisClient = redis.createClient({
+        url: String(process.env.REDIS_URL).trim(),
+      });
+      redisClient.on('error', (err) => {
+        console.error('Redis Client Error:', err);
+        isRedisConnected = false;
+      });
+      await redisClient.connect();
+      isRedisConnected = true;
+      return true;
+    } catch (error) {
+      console.error('Failed to connect to Redis:', error);
+      isRedisConnected = false;
+      return false;
+    } finally {
+      connectPromise = null;
+    }
+  })();
+
+  return connectPromise;
+}
 
 function buildAiCacheKey(input, recommendations) {
-  return JSON.stringify({
-    input,
-    recommendations,
-  });
+  return `toram:ai:${JSON.stringify({ input, recommendations })}`;
 }
 
 async function readAiCache(cacheKey) {
-  // If Redis is not connected, return null to skip cache
-  if (!isRedisConnected || !redisClient) {
+  const ready = await ensureRedisConnected();
+  if (!ready || !redisClient) {
     return null;
   }
 
@@ -57,8 +75,8 @@ async function readAiCache(cacheKey) {
 }
 
 async function writeAiCache(cacheKey, value) {
-  // If Redis is not connected, skip caching
-  if (!isRedisConnected || !redisClient) {
+  const ready = await ensureRedisConnected();
+  if (!ready || !redisClient) {
     return;
   }
 
@@ -70,32 +88,30 @@ async function writeAiCache(cacheKey, value) {
       JSON.stringify({
         summary: value.summary,
         explanations: value.explanations,
-      })
+      }),
     );
   } catch (error) {
     console.error('Redis write error:', error);
   }
 }
 
-// Cleanup function for graceful shutdown
 async function cleanupRedis() {
   if (redisClient && isRedisConnected) {
     try {
       await redisClient.quit();
-      console.log('✅ Redis connection closed');
     } catch (error) {
       console.error('Error closing Redis connection:', error);
+    } finally {
+      isRedisConnected = false;
     }
   }
 }
 
-// Handle process termination
-process.on('SIGINT', async () => {
-  await cleanupRedis();
-  process.exit(0);
-});
-
-process.on('SIGTERM', async () => {
-  await cleanupRedis();
-  process.exit(0);
-});
+module.exports = {
+  buildAiCacheKey,
+  cleanupRedis,
+  isRedisEnabled,
+  readAiCache,
+  resolveAiCacheTtlMs,
+  writeAiCache,
+};

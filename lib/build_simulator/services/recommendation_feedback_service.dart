@@ -164,17 +164,23 @@ class RecommendationFeedbackService {
       );
     }
 
-    final QuerySnapshot<Map<String, dynamic>> globalSnapshot = await firestore
-        .collection(_collectionName)
-        .limit(globalLimit.clamp(1, 1000).toInt())
-        .get();
-    _consumeSnapshot(
-      snapshot: globalSnapshot,
-      weight: 1,
-      seenDocIds: seenDocIds,
-      byRecommendationId: byRecommendationId,
-      byCategory: byCategory,
-    );
+    try {
+      final QuerySnapshot<Map<String, dynamic>> globalSnapshot = await firestore
+          .collection(_collectionName)
+          .limit(globalLimit.clamp(1, 1000).toInt())
+          .get();
+      _consumeSnapshot(
+        snapshot: globalSnapshot,
+        weight: 1,
+        seenDocIds: seenDocIds,
+        byRecommendationId: byRecommendationId,
+        byCategory: byCategory,
+      );
+    } on FirebaseException catch (error) {
+      if (error.code != 'permission-denied') {
+        rethrow;
+      }
+    }
 
     return RecommendationFeedbackSnapshot(
       byRecommendationId: _freeze(byRecommendationId),

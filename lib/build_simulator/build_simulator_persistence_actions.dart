@@ -78,7 +78,9 @@ extension _BuildSimulatorPersistenceActions on BuildSimulatorScreenState {
     _armorId = BuildPersistenceService.readOptionalStringValue(
       build['armorId'],
     );
-    _armorMode = 'normal';
+    _armorMode = BuildPersistenceService.normalizeArmorMode(
+      build['armorMode'],
+    );
     _enhArmor = BuildPersistenceService.readIntValue(
       build['enhArmor'],
     ).clamp(0, 15).toInt();

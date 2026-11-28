@@ -239,7 +239,7 @@ extension _BuildSimulatorCustomEquipment on BuildSimulatorScreenState {
     _isSyncingCustomEquipment = true;
     try {
       final List<CustomEquipmentItem> localItems =
-          await _customEquipmentStorageService.loadItems();
+          await _customEquipmentStorageService.loadItems(userId: activeUserId);
       final List<CustomEquipmentItem> cloudItems =
           await _firebaseCustomEquipmentService.fetchItems(
             userId: activeUserId,
@@ -249,7 +249,10 @@ extension _BuildSimulatorCustomEquipment on BuildSimulatorScreenState {
         cloudItems: cloudItems,
       );
 
-      await _customEquipmentStorageService.saveItems(mergedItems);
+      await _customEquipmentStorageService.saveItems(
+        mergedItems,
+        userId: activeUserId,
+      );
       _syncCustomEquipmentCache(mergedItems);
       await _syncCustomEquipmentItemsToCloud(
         mergedItems,
@@ -269,7 +272,9 @@ extension _BuildSimulatorCustomEquipment on BuildSimulatorScreenState {
       );
       try {
         final List<CustomEquipmentItem> fallbackItems =
-            await _customEquipmentStorageService.loadItems();
+            await _customEquipmentStorageService.loadItems(
+              userId: activeUserId,
+            );
         _syncCustomEquipmentCache(fallbackItems);
       } catch (_) {}
     } finally {
@@ -279,11 +284,14 @@ extension _BuildSimulatorCustomEquipment on BuildSimulatorScreenState {
 
   Future<void> _upsertCustomEquipment(CustomEquipmentItem item) async {
     try {
+      final String? activeUserId = _activeUserId;
       final List<CustomEquipmentItem> items =
-          await _customEquipmentStorageService.upsertItem(item);
+          await _customEquipmentStorageService.upsertItem(
+            item,
+            userId: activeUserId,
+          );
       _syncCustomEquipmentCache(items);
 
-      final String? activeUserId = _activeUserId;
       if (activeUserId == null) {
         return;
       }
@@ -325,11 +333,14 @@ extension _BuildSimulatorCustomEquipment on BuildSimulatorScreenState {
       return false;
     }
     try {
+      final String? activeUserId = _activeUserId;
       final List<CustomEquipmentItem> items =
-          await _customEquipmentStorageService.deleteItem(targetId);
+          await _customEquipmentStorageService.deleteItem(
+            targetId,
+            userId: activeUserId,
+          );
       _syncCustomEquipmentCache(items);
 
-      final String? activeUserId = _activeUserId;
       if (activeUserId == null) {
         return true;
       }

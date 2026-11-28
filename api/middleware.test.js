@@ -137,6 +137,46 @@ describe('middleware', () => {
       expect(() => middleware.validateInput(input)).toThrow('too large');
     });
 
+    it('should validate level, personalStatType, and personalStatValue', () => {
+      expect(() =>
+        middleware.validateInput({
+          level: 200,
+          personalStatType: 'crt',
+          personalStatValue: 255,
+        }),
+      ).not.toThrow();
+      expect(() => middleware.validateInput({ level: 0 })).toThrow('Invalid level');
+      expect(() => middleware.validateInput({ personalStatType: 'BAD' })).toThrow(
+        'Invalid personalStatType',
+      );
+      expect(() => middleware.validateInput({ personalStatValue: 300 })).toThrow(
+        'Invalid personalStatValue',
+      );
+    });
+
+    it('should validate CritRate, MagicPierce, and armorMode', () => {
+      expect(() =>
+        middleware.validateInput({
+          summary: { CritRate: 120, MagicPierce: 25 },
+          equipmentSlots: { armorMode: 'heavy' },
+        }),
+      ).not.toThrow();
+      expect(() =>
+        middleware.validateInput({ summary: { CritRate: 100001 } }),
+      ).toThrow('Invalid CritRate');
+      expect(() =>
+        middleware.validateInput({ equipmentSlots: { armorMode: 'invalid' } }),
+      ).toThrow('Invalid armorMode');
+    });
+
+    it('should reject overly long fallbackRecommendations items', () => {
+      expect(() =>
+        middleware.validateInput({
+          fallbackRecommendations: ['x'.repeat(301)],
+        }),
+      ).toThrow('max length');
+    });
+
     it('should reject non-object input', () => {
       expect(() => middleware.validateInput('string')).toThrow('must be a JSON object');
       expect(() => middleware.validateInput(null)).toThrow('must be a JSON object');
@@ -223,6 +263,10 @@ describe('middleware', () => {
       const res = { setHeader: jest.fn() };
       middleware.setSecurityHeaders(res);
       expect(res.setHeader).toHaveBeenCalledWith('Access-Control-Allow-Origin', '*');
+      expect(res.setHeader).toHaveBeenCalledWith(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization',
+      );
     });
 
     it('should respect CORS_ORIGIN env var', () => {

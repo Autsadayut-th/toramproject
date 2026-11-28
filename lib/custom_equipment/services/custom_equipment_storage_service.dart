@@ -10,18 +10,28 @@ class CustomEquipmentStorageService {
 
   static const String _storageKey = 'custom_equipment_items_v1';
 
-  Future<List<CustomEquipmentItem>> loadItems() async {
+  static String storageKeyForUser(String? userId) {
+    final String normalized = (userId ?? '').trim();
+    if (normalized.isEmpty) {
+      return _storageKey;
+    }
+    final String safeUid = normalized.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    return '${_storageKey}_$safeUid';
+  }
+
+  Future<List<CustomEquipmentItem>> loadItems({String? userId}) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String raw = prefs.getString(_storageKey) ?? '[]';
+    final String storageKey = storageKeyForUser(userId);
+    final String raw = prefs.getString(storageKey) ?? '[]';
     dynamic decoded;
     try {
       decoded = jsonDecode(raw);
     } catch (_) {
-      await prefs.remove(_storageKey);
+      await prefs.remove(storageKey);
       return const <CustomEquipmentItem>[];
     }
     if (decoded is! List) {
-      await prefs.remove(_storageKey);
+      await prefs.remove(storageKey);
       return const <CustomEquipmentItem>[];
     }
 
@@ -45,16 +55,23 @@ class CustomEquipmentStorageService {
     return items.toList(growable: false);
   }
 
-  Future<void> saveItems(List<CustomEquipmentItem> items) async {
+  Future<void> saveItems(
+    List<CustomEquipmentItem> items, {
+    String? userId,
+  }) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String storageKey = storageKeyForUser(userId);
     final String raw = jsonEncode(
       items.map((CustomEquipmentItem item) => item.toJson()).toList(),
     );
-    await prefs.setString(_storageKey, raw);
+    await prefs.setString(storageKey, raw);
   }
 
-  Future<List<CustomEquipmentItem>> upsertItem(CustomEquipmentItem item) async {
-    final List<CustomEquipmentItem> items = await loadItems();
+  Future<List<CustomEquipmentItem>> upsertItem(
+    CustomEquipmentItem item, {
+    String? userId,
+  }) async {
+    final List<CustomEquipmentItem> items = await loadItems(userId: userId);
     CustomEquipmentItem? existing;
     for (final CustomEquipmentItem current in items) {
       if (current.id == item.id) {
@@ -76,16 +93,19 @@ class CustomEquipmentStorageService {
         ]..sort((CustomEquipmentItem a, CustomEquipmentItem b) {
           return a.name.toLowerCase().compareTo(b.name.toLowerCase());
         });
-    await saveItems(next);
+    await saveItems(next, userId: userId);
     return next;
   }
 
-  Future<List<CustomEquipmentItem>> deleteItem(String id) async {
-    final List<CustomEquipmentItem> items = await loadItems();
+  Future<List<CustomEquipmentItem>> deleteItem(
+    String id, {
+    String? userId,
+  }) async {
+    final List<CustomEquipmentItem> items = await loadItems(userId: userId);
     final List<CustomEquipmentItem> next = items
         .where((CustomEquipmentItem item) => item.id != id.trim())
         .toList(growable: false);
-    await saveItems(next);
+    await saveItems(next, userId: userId);
     return next;
   }
 

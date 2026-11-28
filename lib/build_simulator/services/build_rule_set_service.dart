@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
 
 import '../../shared/toram_data_github_service.dart';
 
@@ -431,9 +434,16 @@ class BuildRuleSetService {
 
     final Map<String, Map<String, dynamic>> loaded =
         <String, Map<String, dynamic>>{};
+    bool loadedAny = false;
     for (final MapEntry<String, String> entry in _remotePaths.entries) {
       try {
-        loaded[entry.key] = await _loadRemoteMap(entry.value);
+        final Map<String, dynamic> map = await _loadRemoteOrAssetMap(
+          entry.value,
+        );
+        loaded[entry.key] = map;
+        if (map.isNotEmpty) {
+          loadedAny = true;
+        }
       } catch (_) {
         loaded[entry.key] = const <String, dynamic>{};
       }
@@ -449,19 +459,37 @@ class BuildRuleSetService {
       statScalingRules: loaded['statScalingRules'] ?? const <String, dynamic>{},
       refineRules: loaded['refineRules'] ?? const <String, dynamic>{},
     );
-    _cache = ruleSet;
+    if (loadedAny) {
+      _cache = ruleSet;
+    }
     return ruleSet;
   }
 
-  static Future<Map<String, dynamic>> _loadRemoteMap(String remotePath) async {
-    final dynamic decoded = await ToramDataGithubService.loadJson(remotePath);
+  static Future<Map<String, dynamic>> _loadRemoteOrAssetMap(
+    String remotePath,
+  ) async {
+    try {
+      final dynamic decoded = await ToramDataGithubService.loadJson(remotePath);
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {
+      // Fallback to bundled local rule asset.
+    }
+
+    final String assetPath = 'assets/data/$remotePath';
+    final String raw = await rootBundle.loadString(assetPath);
+    final dynamic decoded = jsonDecode(raw);
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
     if (decoded is Map) {
       return Map<String, dynamic>.from(decoded);
     }
-    throw FormatException('Remote rule is not an object: $remotePath');
+    throw FormatException('Rule file is not an object: $remotePath');
   }
 
   static void clearCache() {
