@@ -9,13 +9,14 @@ class CustomEquipmentStorageService {
   const CustomEquipmentStorageService();
 
   static const String _storageKey = 'custom_equipment_items_v1';
+  static final RegExp _unsafeUserIdChars = RegExp(r'[^a-zA-Z0-9_-]');
 
   static String storageKeyForUser(String? userId) {
     final String normalized = (userId ?? '').trim();
     if (normalized.isEmpty) {
       return _storageKey;
     }
-    final String safeUid = normalized.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final String safeUid = normalized.replaceAll(_unsafeUserIdChars, '_');
     return '${_storageKey}_$safeUid';
   }
 

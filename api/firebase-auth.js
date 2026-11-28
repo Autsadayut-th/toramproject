@@ -115,7 +115,8 @@ async function verifyFirebaseIdToken(token, options = {}) {
   verifier.update(`${headerB64}.${payloadB64}`);
   verifier.end();
 
-  const isSignatureValid = verifier.verify(publicCert, signatureB64, 'base64url');
+  const signatureBuffer = Buffer.from(signatureB64, 'base64url');
+  const isSignatureValid = verifier.verify(publicCert, signatureBuffer);
   if (!isSignatureValid) {
     throw new Error('Invalid token signature.');
   }
